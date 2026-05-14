@@ -2,12 +2,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   Blocks,
+  CheckCircle2,
   CreditCard,
   FileText,
   ImageIcon,
   Mic2,
   PlaySquare,
   Sparkles,
+  WandSparkles,
 } from "lucide-react";
 import { ModelCard } from "@/components/model-card";
 import { TemplateCard } from "@/components/template-card";
@@ -22,61 +24,50 @@ const quickEntries = [
   { href: "/templates", label: "模板中心", icon: Sparkles, text: "按场景一键生成" },
 ];
 
+const workflow = [
+  ["选择入口", "按模型自由创作，或按模板从场景表单开始。"],
+  ["透明预估", "生成前展示模型单价、数量、预计消耗和当前余额。"],
+  ["沉淀资产", "结果进入项目、任务历史和素材库，方便继续编辑。"],
+];
+
 export default function HomePage() {
   const hotModels = mockModels.filter((model) => model.isHot).slice(0, 3);
   const hotTemplates = mockTemplates.slice(0, 3);
 
   return (
     <div className="bg-mist">
-      <section className="border-b border-line bg-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
+      <section className="overflow-hidden border-b border-line bg-white">
+        <div className="studio-grid mx-auto grid max-w-7xl gap-10 px-5 py-14 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div>
             <h1 className="max-w-4xl text-5xl font-semibold leading-tight tracking-normal text-ink md:text-7xl">
               选模型，套模板，一键出作品
             </h1>
             <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
-              聚合图片、视频、语音、文字 AI 模型，为创作者、设计师、商家和运营人员提供完整创作工作流。
+              聚合图片、视频、语音、文字 AI 模型，把提示词、参数、积分和结果沉淀进同一个创作工作流。
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/workspace"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-[#3548f0]"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-ink px-5 py-3 text-sm font-semibold text-white shadow-studio transition hover:bg-graphite"
               >
-                开始创作
+                打开工作台
                 <ArrowRight className="size-4" />
               </Link>
               <Link
                 href="/templates"
                 className="inline-flex items-center justify-center rounded-lg border border-line bg-white px-5 py-3 text-sm font-semibold text-ink transition hover:bg-slate-50"
               >
-                浏览模板
+                浏览模板中心
               </Link>
+            </div>
+            <div className="mt-8 grid gap-3 text-sm text-slate-600 sm:grid-cols-3">
+              <Proof label="4 类模型" value="图 / 视 / 音 / 文" />
+              <Proof label="生成前" value="积分透明" />
+              <Proof label="第一阶段" value="Mock 闭环" />
             </div>
           </div>
 
-          <div className="rounded-lg border border-line bg-mist p-4 shadow-soft">
-            <div className="rounded-lg bg-white p-4">
-              <div className="flex items-center justify-between border-b border-line pb-4">
-                <div>
-                  <p className="text-sm font-semibold text-brand">创作工作台预览</p>
-                  <h2 className="mt-1 text-xl font-semibold text-ink">小红书封面生成</h2>
-                </div>
-                <span className="rounded-lg bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-600">
-                  8 积分
-                </span>
-              </div>
-              <div className="mt-4 grid gap-3">
-                {["选择模板", "填写主题与风格", "查看预计积分", "生成并保存项目"].map((item, index) => (
-                  <div key={item} className="flex items-center gap-3 rounded-lg bg-mist p-3">
-                    <span className="grid size-8 place-items-center rounded-lg bg-ink text-sm font-semibold text-white">
-                      {index + 1}
-                    </span>
-                    <span className="text-sm font-semibold text-slate-700">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
+          <StudioBoard />
         </div>
       </section>
 
@@ -86,12 +77,26 @@ export default function HomePage() {
             <Link
               key={entry.href}
               href={entry.href}
-              className="rounded-lg border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-soft"
+              className="group rounded-lg border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-soft"
             >
-              <entry.icon className="size-5 text-brand" />
+              <entry.icon className="size-5 text-brand transition group-hover:scale-110" />
               <h2 className="mt-3 font-semibold text-ink">{entry.label}</h2>
               <p className="mt-1 text-sm text-slate-500">{entry.text}</p>
             </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-7xl px-5 py-8">
+        <div className="grid gap-4 rounded-lg bg-ink p-6 text-white shadow-studio md:grid-cols-3">
+          {workflow.map(([title, text], index) => (
+            <div key={title} className="border-white/12 rounded-lg border bg-white/[0.04] p-5">
+              <span className="grid size-9 place-items-center rounded-lg bg-white text-sm font-semibold text-ink">
+                {index + 1}
+              </span>
+              <h2 className="mt-4 text-lg font-semibold">{title}</h2>
+              <p className="mt-2 text-sm leading-6 text-white/68">{text}</p>
+            </div>
           ))}
         </div>
       </section>
@@ -111,10 +116,80 @@ export default function HomePage() {
       <section className="mx-auto max-w-7xl px-5 pb-14">
         <div className="grid gap-4 rounded-lg border border-line bg-white p-6 md:grid-cols-3">
           <Metric title="模型可见" text="用户明确知道自己使用的是哪个模型，以及每次生成的积分成本。" />
-          <Metric title="模板好用" text="通过场景表单、推荐模型和默认参数降低新手创作门槛。" />
+          <Metric title="模板好用" text="场景表单、推荐模型和默认参数降低新手创作门槛。" />
           <Metric title="资产沉淀" text="生成内容保存为项目、素材和历史任务，便于继续编辑和复用。" />
         </div>
       </section>
+    </div>
+  );
+}
+
+function StudioBoard() {
+  return (
+    <div className="rounded-2xl bg-ink p-3 shadow-studio">
+      <div className="ink-grid rounded-xl border border-white/10 bg-graphite p-4">
+        <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+          <div className="flex items-center gap-2">
+            <span className="size-3 rounded-full bg-coral" />
+            <span className="size-3 rounded-full bg-warning" />
+            <span className="size-3 rounded-full bg-signal" />
+          </div>
+          <span className="rounded-lg bg-white/8 px-3 py-1 text-xs font-semibold text-white/70">
+            Live Studio
+          </span>
+        </div>
+
+        <div className="mt-5 grid gap-4 lg:grid-cols-[1fr_190px]">
+          <div className="rounded-xl bg-white p-4">
+            <div className="flex items-center gap-2 text-sm font-semibold text-slate-500">
+              <WandSparkles className="size-4 text-brand" />
+              小红书封面模板
+            </div>
+            <p className="mt-4 text-2xl font-semibold leading-tight text-ink">
+              “夏天不脱妆粉底液测评”
+            </p>
+            <div className="mt-4 grid gap-2">
+              {["干净高级", "封面大字：油皮亲测", "预计消耗：8 积分"].map((item) => (
+                <div key={item} className="flex items-center gap-2 rounded-lg bg-mist px-3 py-2 text-sm text-slate-600">
+                  <CheckCircle2 className="size-4 text-signal" />
+                  {item}
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="grid gap-3">
+            <PreviewTile title="封面图" accent="bg-brand" />
+            <PreviewTile title="标题文案" accent="bg-coral" />
+          </div>
+        </div>
+
+        <div className="mt-4 grid gap-3 md:grid-cols-3">
+          {["快速图片生成", "小红书标题", "广告配音"].map((item, index) => (
+            <div key={item} className="rounded-lg border border-white/10 bg-white/[0.06] p-3">
+              <p className="text-xs text-white/45">模型 {index + 1}</p>
+              <p className="mt-1 text-sm font-semibold text-white">{item}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function PreviewTile({ title, accent }: { title: string; accent: string }) {
+  return (
+    <div className="rounded-xl bg-white p-3">
+      <div className={`h-24 rounded-lg ${accent}`} />
+      <p className="mt-3 text-sm font-semibold text-ink">{title}</p>
+    </div>
+  );
+}
+
+function Proof({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-lg border border-line bg-white p-3">
+      <p className="text-xs font-semibold text-slate-400">{label}</p>
+      <p className="mt-1 font-semibold text-ink">{value}</p>
     </div>
   );
 }

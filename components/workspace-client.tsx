@@ -11,6 +11,7 @@ import {
   Save,
   Sparkles,
   Upload,
+  WandSparkles,
 } from "lucide-react";
 import { generateMockResult } from "@/lib/mock-gateway";
 import { getModelById, getTemplateById, mockModels, mockTemplates } from "@/lib/mock-data";
@@ -18,6 +19,18 @@ import type { GenerationResult } from "@/lib/types";
 import { typeLabels } from "@/lib/utils";
 
 const demoBalance = 260;
+
+type HistoryItem = {
+  id: string;
+  title: string;
+  meta: string;
+};
+
+const seedHistory: HistoryItem[] = [
+  { id: "seed-1", title: "商品主图提案", meta: "图片 · 30 积分" },
+  { id: "seed-2", title: "小红书标题 10 组", meta: "文字 · 3 积分" },
+  { id: "seed-3", title: "门店广告配音", meta: "语音 · 8 积分" },
+];
 
 export function WorkspaceClient() {
   const searchParams = useSearchParams();
@@ -32,6 +45,7 @@ export function WorkspaceClient() {
   const [isGenerating, setIsGenerating] = useState(false);
   const [result, setResult] = useState<GenerationResult | null>(null);
   const [saved, setSaved] = useState(false);
+  const [history, setHistory] = useState<HistoryItem[]>(seedHistory);
 
   const model = getModelById(modelId);
   const template = getTemplateById(templateId);
@@ -51,7 +65,16 @@ export function WorkspaceClient() {
     setIsGenerating(true);
     setSaved(false);
     window.setTimeout(() => {
-      setResult(generateMockResult({ model, template, prompt, quantity }));
+      const nextResult = generateMockResult({ model, template, prompt, quantity });
+      setResult(nextResult);
+      setHistory((items) => [
+        {
+          id: nextResult.id,
+          title: template?.name ?? model.name,
+          meta: `${typeLabels[model.type]} · ${nextResult.creditsCost} 积分`,
+        },
+        ...items,
+      ]);
       setIsGenerating(false);
     }, 900);
   }
@@ -65,26 +88,27 @@ export function WorkspaceClient() {
   }
 
   return (
-    <section className="mx-auto grid max-w-7xl gap-4 px-5 py-8 xl:grid-cols-[260px_minmax(0,1fr)_300px]">
+    <section className="mx-auto grid max-w-7xl gap-4 px-5 py-8 xl:grid-cols-[270px_minmax(0,1fr)_310px]">
       <aside className="flex flex-col gap-4">
-        <Panel title="当前选择">
+        <Panel title="创作上下文" tone="dark">
           <div className="flex flex-col gap-3">
-            <InfoRow label="创作类型" value={typeLabels[model.type]} />
-            <InfoRow label="模型" value={model.name} />
-            <InfoRow label="模板" value={template?.name ?? "自由创作"} />
+            <InfoRow label="创作类型" value={typeLabels[model.type]} inverse />
+            <InfoRow label="当前模型" value={model.name} inverse />
+            <InfoRow label="当前模板" value={template?.name ?? "自由创作"} inverse />
           </div>
         </Panel>
-        <Panel title="最近任务">
+
+        <Panel title="任务历史">
           <div className="flex flex-col gap-3 text-sm text-slate-600">
-            <TaskLine title="商品主图提案" meta="图片 · 30 积分" />
-            <TaskLine title="小红书标题 10 组" meta="文字 · 3 积分" />
-            <TaskLine title="门店广告配音" meta="语音 · 8 积分" />
+            {history.slice(0, 5).map((item) => (
+              <TaskLine key={item.id} title={item.title} meta={item.meta} />
+            ))}
           </div>
         </Panel>
       </aside>
 
       <div className="flex flex-col gap-4">
-        <Panel title="输入内容">
+        <Panel title="输入画布">
           <div className="grid gap-4 lg:grid-cols-2">
             <label className="flex flex-col gap-2 text-sm font-semibold text-ink">
               模型
@@ -163,7 +187,7 @@ export function WorkspaceClient() {
               type="button"
               onClick={handleGenerate}
               disabled={!canGenerate || isGenerating}
-              className="inline-flex min-w-40 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-[#3548f0] disabled:cursor-not-allowed disabled:bg-slate-300"
+              className="inline-flex min-w-40 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-[#1648ef] disabled:cursor-not-allowed disabled:bg-slate-300"
             >
               {isGenerating ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
               {isGenerating ? "生成中" : "开始生成"}
@@ -171,9 +195,9 @@ export function WorkspaceClient() {
           </div>
         </Panel>
 
-        <Panel title="生成结果">
+        <Panel title="结果工作区">
           {!result && !isGenerating ? (
-            <div className="flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-line bg-mist text-center">
+            <div className="studio-grid flex min-h-64 flex-col items-center justify-center rounded-lg border border-dashed border-line bg-mist text-center">
               <FilePlus2 className="size-10 text-slate-400" />
               <h2 className="mt-4 text-lg font-semibold text-ink">还没有生成结果</h2>
               <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
@@ -183,10 +207,10 @@ export function WorkspaceClient() {
           ) : null}
 
           {isGenerating ? (
-            <div className="flex min-h-64 flex-col items-center justify-center rounded-lg bg-mist text-center">
-              <Loader2 className="size-10 animate-spin text-brand" />
-              <h2 className="mt-4 text-lg font-semibold text-ink">正在模拟生成</h2>
-              <p className="mt-2 text-sm text-slate-500">系统正在创建任务、扣除积分并返回结果。</p>
+            <div className="flex min-h-64 flex-col items-center justify-center rounded-lg bg-ink text-center text-white">
+              <Loader2 className="size-10 animate-spin text-white" />
+              <h2 className="mt-4 text-lg font-semibold">正在模拟生成</h2>
+              <p className="mt-2 text-sm text-white/62">系统正在创建任务、扣除积分并返回结果。</p>
             </div>
           ) : null}
 
@@ -215,10 +239,10 @@ export function WorkspaceClient() {
                 </button>
                 <button
                   onClick={() => setSaved(true)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+                  className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white hover:bg-graphite"
                 >
                   <Save className="size-4" />
-                  {saved ? "已保存" : "保存到项目"}
+                  {saved ? "已保存到项目" : "保存到项目"}
                 </button>
               </div>
             </div>
@@ -263,15 +287,39 @@ export function WorkspaceClient() {
             ))}
           </div>
         </Panel>
+        <Panel title="工作流建议" tone="warm">
+          <div className="flex items-start gap-3">
+            <WandSparkles className="mt-0.5 size-5 text-coral" />
+            <p className="text-sm leading-6 text-slate-700">
+              第一版先把文字、图片和配音串成可演示流程；接数据库后，任务历史会变成真实项目资产。
+            </p>
+          </div>
+        </Panel>
       </aside>
     </section>
   );
 }
 
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+function Panel({
+  title,
+  children,
+  tone = "default",
+}: {
+  title: string;
+  children: React.ReactNode;
+  tone?: "default" | "dark" | "warm";
+}) {
+  const classes = {
+    default: "border-line bg-white text-ink",
+    dark: "border-ink bg-ink text-white shadow-studio",
+    warm: "border-orange-100 bg-orange-50 text-ink",
+  };
+
   return (
-    <section className="rounded-lg border border-line bg-white p-5 shadow-sm">
-      <h2 className="mb-4 text-sm font-semibold uppercase tracking-normal text-slate-500">{title}</h2>
+    <section className={`rounded-lg border p-5 shadow-sm ${classes[tone]}`}>
+      <h2 className={`mb-4 text-sm font-semibold uppercase tracking-normal ${tone === "dark" ? "text-white/55" : "text-slate-500"}`}>
+        {title}
+      </h2>
       {children}
     </section>
   );
@@ -281,22 +329,26 @@ function InfoRow({
   label,
   value,
   emphasis,
+  inverse,
 }: {
   label: string;
   value: string;
   emphasis?: boolean;
+  inverse?: boolean;
 }) {
   return (
     <div className="flex items-center justify-between gap-4 text-sm">
-      <span className="text-slate-500">{label}</span>
-      <span className={emphasis ? "text-lg font-semibold text-brand" : "font-semibold text-ink"}>{value}</span>
+      <span className={inverse ? "text-white/52" : "text-slate-500"}>{label}</span>
+      <span className={emphasis ? "text-lg font-semibold text-brand" : inverse ? "font-semibold text-white" : "font-semibold text-ink"}>
+        {value}
+      </span>
     </div>
   );
 }
 
 function TaskLine({ title, meta }: { title: string; meta: string }) {
   return (
-    <div className="rounded-lg border border-line p-3">
+    <div className="rounded-lg border border-line p-3 transition hover:border-slate-300 hover:bg-mist">
       <div className="font-semibold text-ink">{title}</div>
       <div className="mt-1 text-xs text-slate-500">{meta}</div>
     </div>

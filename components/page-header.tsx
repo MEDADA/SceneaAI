@@ -7,7 +7,7 @@ export function PageHeader({
 }) {
   return (
     <section className="border-b border-line bg-white">
-      <div className="mx-auto max-w-7xl px-5 py-10">
+      <div className="studio-grid mx-auto max-w-7xl px-5 py-10">
         <h1 className="max-w-3xl text-3xl font-semibold tracking-normal text-ink md:text-5xl">
           {title}
         </h1>
