@@ -1,4 +1,5 @@
 import { Blocks, Library, ReceiptText, Users, type LucideIcon } from "lucide-react";
+import { AdminCreditLedger } from "@/components/admin-credit-ledger";
 import { PageHeader } from "@/components/page-header";
 
 const modules: Array<{ title: string; text: string; icon: LucideIcon }> = [
@@ -24,6 +25,7 @@ export default function AdminPage() {
           </article>
         ))}
       </section>
+      <AdminCreditLedger />
     </>
   );
 }

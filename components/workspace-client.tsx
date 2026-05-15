@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Check,
@@ -16,8 +16,6 @@ import {
 import { getModelById, getTemplateById, mockModels } from "@/lib/mock-data";
 import { typeLabels } from "@/lib/utils";
 
-const demoBalance = 1256;
-
 export function WorkspaceClient() {
   const searchParams = useSearchParams();
   const initialModelId = searchParams.get("model");
@@ -27,19 +25,101 @@ export function WorkspaceClient() {
   const [modelId, setModelId] = useState(initialModelId ?? initialTemplate?.recommendedModelId ?? "image-fast");
   const [prompt, setPrompt] = useState("梦幻星空下的城堡，粉紫色的天空，浪漫的氛围，高清细节，电影级光影");
   const [quality, setQuality] = useState<"标准" | "高清">("高清");
+  const [balance, setBalance] = useState(0);
+  const [cost, setCost] = useState(0);
+  const [creditMessage, setCreditMessage] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [hasResult, setHasResult] = useState(true);
 
   const model = getModelById(modelId);
-  const cost = quality === "高清" ? model.pricePerUse * 4 : model.pricePerUse * 2;
+  const quantity = 4;
+  const insufficientCredits = cost > balance;
 
-  function handleGenerate() {
+  useEffect(() => {
+    let ignore = false;
+
+    async function loadCredits() {
+      const response = await fetch("/api/credits");
+      const data = await response.json();
+      if (!ignore && data.user) {
+        setBalance(data.user.credits);
+      }
+    }
+
+    loadCredits().catch(() => setCreditMessage("积分余额读取失败，请稍后重试。"));
+
+    return () => {
+      ignore = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let ignore = false;
+
+    async function estimateCost() {
+      const response = await fetch("/api/credits/estimate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ modelId, quantity, quality }),
+      });
+      const data = await response.json();
+      if (!ignore && response.ok) {
+        setCost(data.cost);
+      }
+    }
+
+    estimateCost().catch(() => setCreditMessage("积分预估失败，请检查模型配置。"));
+
+    return () => {
+      ignore = true;
+    };
+  }, [modelId, quality]);
+
+  async function handleGenerate(simulateFailure = false) {
+    if (insufficientCredits) {
+      setCreditMessage("积分不足，无法生成。请先前往会员积分页充值。");
+      return;
+    }
+
     setIsGenerating(true);
     setHasResult(false);
-    window.setTimeout(() => {
-      setIsGenerating(false);
-      setHasResult(true);
-    }, 900);
+    setCreditMessage("正在创建任务并扣除积分...");
+
+    const response = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        modelId,
+        prompt,
+        quantity,
+        quality,
+        simulateFailure,
+      }),
+    });
+    const data = await response.json();
+
+    setIsGenerating(false);
+    setHasResult(true);
+
+    if (response.ok && data.ok) {
+      setBalance(data.balance);
+      setCreditMessage(`生成完成，已扣除 ${data.cost} 积分。`);
+      return;
+    }
+
+    if (response.status === 402) {
+      setBalance(data.balance ?? balance);
+      setCreditMessage("积分不足，已禁止生成。请先充值后再试。");
+      return;
+    }
+
+    if (data.reason === "GENERATION_FAILED") {
+      setBalance(data.balance ?? balance);
+      setCreditMessage(`生成失败，${data.cost} 积分已自动退回。`);
+      return;
+    }
+
+    setCreditMessage("生成失败，请稍后重试。");
   }
 
   return (
@@ -81,6 +161,8 @@ export function WorkspaceClient() {
             <span>{model.name}</span>
             <span>·</span>
             <span>1024x1536</span>
+            <span>·</span>
+            <span>预计消耗 {cost} 次</span>
             {hasResult ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 font-semibold text-emerald-600">
                 <Check className="size-4" />
@@ -95,7 +177,7 @@ export function WorkspaceClient() {
             <div className="text-center">
               <Loader2 className="mx-auto size-10 animate-spin text-brand" />
               <p className="mt-4 font-semibold text-ink">正在生成你的作品</p>
-              <p className="mt-1 text-sm text-slate-500">消耗 {cost} 次，结果会自动进入作品库</p>
+              <p className="mt-1 text-sm text-slate-500">已先扣除 {cost} 次，失败会自动退回</p>
             </div>
           </div>
         ) : (
@@ -129,7 +211,7 @@ export function WorkspaceClient() {
             </button>
           </Control>
           <Control label="生成数量">
-            <button className="w-full rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-ink">4张</button>
+            <button className="w-full rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-ink">{quantity}张</button>
           </Control>
           <Control label="质量">
             <div className="grid grid-cols-2 rounded-2xl bg-white p-1 text-sm font-semibold">
@@ -151,20 +233,34 @@ export function WorkspaceClient() {
             </button>
           </Control>
           <Control label="高级设置">
-            <button className="grid size-12 place-items-center rounded-2xl bg-white text-slate-600">
+            <button
+              onClick={() => handleGenerate(true)}
+              className="grid size-12 place-items-center rounded-2xl bg-white text-slate-600"
+              title="模拟失败并自动退款"
+            >
               <Settings2 className="size-5" />
             </button>
           </Control>
           <button
-            onClick={handleGenerate}
-            disabled={isGenerating}
-            className="inline-flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-400 px-8 text-lg font-semibold text-white shadow-studio disabled:opacity-60"
+            onClick={() => handleGenerate(false)}
+            disabled={isGenerating || insufficientCredits}
+            className="inline-flex min-h-16 items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-400 px-8 text-lg font-semibold text-white shadow-studio disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isGenerating ? <Loader2 className="size-5 animate-spin" /> : <Sparkles className="size-5" />}
             生成
           </button>
         </div>
-        <p className="mt-3 text-center text-sm text-slate-400">提示词小技巧：描述越详细，生成效果越好哦～ · 当前余额 {demoBalance}</p>
+        <div className="mt-3 flex flex-wrap items-center justify-center gap-3 text-center text-sm text-slate-400">
+          <span>提示词小技巧：描述越详细，生成效果越好哦～</span>
+          <span>当前余额 {balance}</span>
+          <span>预计消耗 {cost}</span>
+          {insufficientCredits ? (
+            <a href="/pricing" className="font-semibold text-brand">
+              积分不足，去充值
+            </a>
+          ) : null}
+          {creditMessage ? <span className="font-semibold text-slate-600">{creditMessage}</span> : null}
+        </div>
       </div>
     </section>
   );
