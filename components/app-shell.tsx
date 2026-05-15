@@ -3,6 +3,7 @@ import {
   Blocks,
   ChevronDown,
   CreditCard,
+  FileText,
   FolderKanban,
   Home,
   ImageIcon,
@@ -19,10 +20,11 @@ const navItems = [
   { href: "/", label: "首页", icon: Home },
   { href: "/models", label: "模型", icon: Blocks },
   { href: "/templates", label: "模板", icon: Library },
-  { href: "/workspace", label: "图片", icon: ImageIcon },
+  { href: "/workspace?model=image-fast", label: "图片", icon: ImageIcon },
   { href: "/workspace?model=video-product", label: "视频", icon: Video },
   { href: "/workspace?model=voice-ad", label: "语音", icon: Mic2 },
-  { href: "/projects", label: "作品", icon: FolderKanban },
+  { href: "/workspace?model=text-xhs-title", label: "文字", icon: FileText },
+  { href: "/projects", label: "项目", icon: FolderKanban },
   { href: "/pricing", label: "积分", icon: CreditCard },
   { href: "/admin", label: "后台", icon: LayoutDashboard },
 ];
@@ -71,7 +73,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
           <div className="hidden w-full max-w-[420px] items-center gap-3 rounded-2xl border border-line bg-white/75 px-4 py-3 text-sm text-slate-400 shadow-soft md:flex">
             <Search className="size-5 text-slate-500" />
-            搜索作品、模型、灵感...
+            搜索模型、模板，或输入你想创作的内容...
             <span className="ml-auto rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-500">⌘ K</span>
           </div>
 
@@ -84,7 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 💎
               </span>
               <span>
-                <span className="block text-xs font-semibold text-slate-400">剩余次数</span>
+                <span className="block text-xs font-semibold text-slate-400">剩余积分</span>
                 <span className="block text-xl font-semibold leading-5 text-ink">1,256</span>
               </span>
               <span className="grid size-7 place-items-center rounded-lg bg-violet-600 text-white">
