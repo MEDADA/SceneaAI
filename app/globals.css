@@ -14,7 +14,10 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.86), rgba(244, 246, 250, 0.96)),
+    radial-gradient(circle at 72% 4%, rgba(255, 211, 232, 0.48), transparent 34%),
+    radial-gradient(circle at 28% 18%, rgba(200, 188, 255, 0.46), transparent 32%),
+    radial-gradient(circle at 72% 86%, rgba(214, 228, 255, 0.6), transparent 34%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(246, 247, 253, 0.96)),
     #f4f6fa;
   color: #13151f;
   font-family:
@@ -50,4 +53,68 @@ select {
     linear-gradient(rgba(255, 255, 255, 0.075) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.075) 1px, transparent 1px);
   background-size: 28px 28px;
+}
+
+.glass-panel {
+  border: 1px solid rgba(221, 225, 239, 0.78);
+  background: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 24px 70px rgba(68, 74, 113, 0.1);
+  backdrop-filter: blur(22px);
+}
+
+.soft-blob {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 230px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 46px 72px, rgba(125, 93, 255, 0.2), transparent 38px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.2));
+  clip-path: ellipse(66% 62% at 10% 42%);
+}
+
+.art-castle {
+  background:
+    linear-gradient(180deg, rgba(16, 24, 47, 0.05), rgba(16, 24, 47, 0.66)),
+    radial-gradient(circle at 75% 18%, rgba(255, 196, 228, 0.96) 0 8%, transparent 9%),
+    radial-gradient(circle at 42% 28%, rgba(147, 122, 255, 0.42), transparent 24%),
+    linear-gradient(135deg, #f4b9d5 0%, #9686f0 42%, #232a62 100%);
+}
+
+.art-orbit {
+  background:
+    linear-gradient(180deg, rgba(12, 18, 39, 0.05), rgba(12, 18, 39, 0.58)),
+    radial-gradient(circle at 48% 40%, rgba(255, 255, 255, 0.9) 0 10%, transparent 11%),
+    radial-gradient(circle at 63% 38%, rgba(151, 130, 255, 0.42), transparent 24%),
+    linear-gradient(140deg, #cbe7ff, #f6d2eb 48%, #7b66df);
+}
+
+.art-portrait {
+  background:
+    linear-gradient(180deg, rgba(30, 22, 48, 0.02), rgba(30, 22, 48, 0.54)),
+    radial-gradient(circle at 52% 35%, rgba(255, 255, 255, 0.75) 0 12%, transparent 13%),
+    radial-gradient(circle at 62% 30%, rgba(255, 214, 236, 0.9), transparent 28%),
+    linear-gradient(145deg, #d9d2ff, #f6c7df 46%, #7c70cf);
+}
+
+.art-house {
+  background:
+    linear-gradient(180deg, rgba(7, 15, 37, 0.04), rgba(7, 15, 37, 0.58)),
+    radial-gradient(circle at 70% 74%, rgba(255, 170, 105, 0.72), transparent 24%),
+    linear-gradient(145deg, #97c9f6, #5a73bc 54%, #1d2b55);
+}
+
+.art-planet {
+  background:
+    linear-gradient(180deg, rgba(16, 14, 46, 0.02), rgba(16, 14, 46, 0.66)),
+    radial-gradient(circle at 68% 28%, rgba(175, 87, 255, 0.86) 0 14%, transparent 15%),
+    radial-gradient(circle at 55% 45%, rgba(255, 169, 236, 0.5), transparent 26%),
+    linear-gradient(145deg, #211b60, #5236af 48%, #160a42);
+}
+
+.art-wave {
+  background:
+    radial-gradient(circle at 24% 52%, rgba(255, 255, 255, 0.98) 0 5%, transparent 6%),
+    repeating-linear-gradient(90deg, rgba(255, 120, 156, 0.55) 0 3px, transparent 3px 12px),
+    linear-gradient(90deg, #ffd1df, #ffe0ad);
 }

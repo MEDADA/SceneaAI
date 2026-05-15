@@ -1,64 +1,105 @@
 import Link from "next/link";
 import {
   Blocks,
+  ChevronDown,
   CreditCard,
   FolderKanban,
+  Home,
   ImageIcon,
   LayoutDashboard,
   Library,
+  Mic2,
+  Plus,
   Search,
   Sparkles,
+  Video,
 } from "lucide-react";
 
 const navItems = [
-  { href: "/models", label: "模型广场", icon: Blocks },
-  { href: "/templates", label: "模板中心", icon: Library },
-  { href: "/workspace", label: "创作工作台", icon: Sparkles },
-  { href: "/projects", label: "我的项目", icon: FolderKanban },
-  { href: "/assets", label: "素材库", icon: ImageIcon },
-  { href: "/pricing", label: "会员积分", icon: CreditCard },
+  { href: "/", label: "首页", icon: Home },
+  { href: "/models", label: "模型", icon: Blocks },
+  { href: "/templates", label: "模板", icon: Library },
+  { href: "/workspace", label: "图片", icon: ImageIcon },
+  { href: "/workspace?model=video-product", label: "视频", icon: Video },
+  { href: "/workspace?model=voice-ad", label: "语音", icon: Mic2 },
+  { href: "/projects", label: "作品", icon: FolderKanban },
+  { href: "/pricing", label: "积分", icon: CreditCard },
   { href: "/admin", label: "后台", icon: LayoutDashboard },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-line bg-white/92 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-4">
-          <Link href="/" className="flex items-center gap-3">
-            <span className="grid size-10 place-items-center rounded-xl bg-ink text-white shadow-studio">
-              <Sparkles className="size-5" />
+    <div className="relative min-h-screen overflow-x-hidden">
+      <div className="soft-blob" />
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[132px] flex-col items-center border-r border-white/70 bg-white/45 py-9 backdrop-blur-2xl lg:flex">
+        <Link href="/" className="mb-24 flex flex-col items-center gap-3">
+          <span className="relative grid size-12 place-items-center rounded-full bg-gradient-to-br from-white via-violet-100 to-indigo-200 shadow-soft">
+            <span className="absolute inset-2 rounded-full bg-gradient-to-br from-violet-400 via-indigo-400 to-fuchsia-300 opacity-90" />
+            <Sparkles className="relative size-5 text-white" />
+          </span>
+        </Link>
+        <nav className="flex flex-1 flex-col items-center gap-5">
+          {navItems.slice(0, 7).map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              title={item.label}
+              className="grid size-14 place-items-center rounded-2xl text-slate-700 transition hover:bg-violet-100 hover:text-brand"
+            >
+              <item.icon className="size-6" />
+            </Link>
+          ))}
+        </nav>
+        <Link
+          href="/projects"
+          className="grid size-12 place-items-center rounded-full bg-gradient-to-br from-white to-rose-100 shadow-soft"
+          title="我的作品"
+        >
+          <FolderKanban className="size-5 text-slate-700" />
+        </Link>
+      </aside>
+
+      <header className="sticky top-0 z-30 border-b border-white/40 bg-white/35 backdrop-blur-2xl lg:ml-[132px]">
+        <div className="mx-auto flex max-w-[1580px] items-center justify-between gap-5 px-5 py-7 lg:px-10">
+          <Link href="/" className="flex min-w-52 items-center gap-3">
+            <span className="relative grid size-10 place-items-center rounded-full bg-gradient-to-br from-white via-violet-100 to-indigo-200 shadow-soft">
+              <span className="absolute inset-2 rounded-full bg-gradient-to-br from-violet-400 via-indigo-400 to-fuchsia-300 opacity-90" />
+              <Sparkles className="relative size-4 text-white" />
             </span>
-            <span className="flex flex-col leading-tight">
-              <span className="text-base font-semibold text-ink">Creator Hub</span>
-              <span className="text-xs text-slate-500">多模型 AI 创作工作台</span>
-            </span>
+            <span className="text-lg font-semibold text-ink">AI Generation Hub</span>
           </Link>
-          <div className="hidden min-w-[280px] max-w-sm flex-1 items-center gap-2 rounded-xl border border-line bg-mist px-3 py-2 text-sm text-slate-500 lg:flex">
-            <Search className="size-4" />
-            搜索模型、模板或创作场景
+
+          <div className="hidden w-full max-w-[420px] items-center gap-3 rounded-2xl border border-line bg-white/75 px-4 py-3 text-sm text-slate-400 shadow-soft md:flex">
+            <Search className="size-5 text-slate-500" />
+            搜索作品、模型、灵感...
+            <span className="ml-auto rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-500">⌘ K</span>
           </div>
-          <nav className="hidden items-center gap-1 xl:flex">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-ink"
-              >
-                <item.icon className="size-4" />
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <Link
-            href="/workspace"
-            className="inline-flex items-center justify-center rounded-lg bg-ink px-4 py-2 text-sm font-semibold text-white shadow-soft transition hover:bg-graphite"
-          >
-            开始创作
-          </Link>
+
+          <div className="flex items-center gap-4">
+            <Link
+              href="/pricing"
+              className="hidden items-center gap-3 rounded-2xl border border-line bg-white/72 px-4 py-3 shadow-soft sm:flex"
+            >
+              <span className="grid size-9 place-items-center rounded-xl bg-gradient-to-br from-violet-200 to-indigo-200">
+                💎
+              </span>
+              <span>
+                <span className="block text-xs font-semibold text-slate-400">剩余次数</span>
+                <span className="block text-xl font-semibold leading-5 text-ink">1,256</span>
+              </span>
+              <span className="grid size-7 place-items-center rounded-lg bg-violet-600 text-white">
+                <Plus className="size-4" />
+              </span>
+            </Link>
+            <button className="flex items-center gap-2 rounded-full">
+              <span className="size-12 rounded-full bg-gradient-to-br from-slate-900 via-indigo-900 to-rose-200 shadow-soft" />
+              <ChevronDown className="size-4 text-slate-700" />
+            </button>
+          </div>
         </div>
       </header>
-      <main>{children}</main>
+
+      <main className="relative z-10 lg:ml-[132px]">{children}</main>
     </div>
   );
 }
