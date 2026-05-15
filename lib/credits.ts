@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { generateContent } from "@/lib/model-gateway";
 
 export const DEMO_USER_ID = "demo-user";
 
@@ -57,7 +58,7 @@ export async function createGenerationTask(params: GenerateParams) {
     params.quality,
   );
 
-  return prisma.$transaction(async (tx) => {
+  const debitResult = await prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({
       where: { id: userId },
     });
@@ -107,24 +108,62 @@ export async function createGenerationTask(params: GenerateParams) {
       },
     });
 
-    if (params.simulateFailure) {
+    return {
+      ok: true as const,
+      task,
+      balance: debitedUser.credits,
+      cost,
+      model,
+    };
+  });
+
+  if (!debitResult.ok) {
+    return debitResult;
+  }
+
+  const gatewayResult = await generateContent({
+    userId,
+    taskId: debitResult.task.id,
+    model: {
+      id: model.id,
+      name: model.name,
+      type: model.type,
+      provider: model.provider,
+      outputType: model.outputType,
+      pricePerUse: model.pricePerUse,
+    },
+    templateId: params.templateId,
+    prompt: params.prompt,
+    params: {
+      quantity,
+      quality: params.quality || "标准",
+      simulateFailure: params.simulateFailure,
+    },
+  });
+
+  if (gatewayResult.status === "failed") {
+    return prisma.$transaction(async (tx) => {
       const refundedUser = await tx.user.update({
         where: { id: userId },
         data: { credits: { increment: cost } },
       });
 
       const failedTask = await tx.generationTask.update({
-        where: { id: task.id },
+        where: { id: debitResult.task.id },
         data: {
           status: "FAILED",
-          errorMessage: "模拟生成失败，积分已自动退回。",
+          errorMessage: gatewayResult.errorMessage || "生成失败，积分已自动退回。",
+          output: {
+            provider: gatewayResult.provider,
+            modelId: gatewayResult.modelId,
+          },
         },
       });
 
       await tx.creditTransaction.create({
         data: {
           userId,
-          taskId: task.id,
+          taskId: debitResult.task.id,
           type: "REFUND",
           amount: cost,
           balanceAfter: refundedUser.credits,
@@ -139,27 +178,32 @@ export async function createGenerationTask(params: GenerateParams) {
         balance: refundedUser.credits,
         cost,
         model,
+        gatewayResult,
       };
-    }
-
-    const completedTask = await tx.generationTask.update({
-      where: { id: task.id },
-      data: {
-        status: "COMPLETED",
-        output: {
-          type: model.outputType,
-          title: `${model.name} 生成结果`,
-          body: `已完成 ${model.name} 的 mock 生成，共消耗 ${cost} 积分。`,
-        },
-      },
     });
+  }
 
-    return {
-      ok: true as const,
-      task: completedTask,
-      balance: debitedUser.credits,
-      cost,
-      model,
-    };
+  const completedTask = await prisma.generationTask.update({
+    where: { id: debitResult.task.id },
+    data: {
+      status: "COMPLETED",
+      output: {
+        type: gatewayResult.outputType,
+        outputUrl: gatewayResult.outputUrl,
+        outputText: gatewayResult.outputText,
+        provider: gatewayResult.provider,
+        modelId: gatewayResult.modelId,
+        ...gatewayResult.output,
+      },
+    },
   });
+
+  return {
+    ok: true as const,
+    task: completedTask,
+    balance: debitResult.balance,
+    cost,
+    model,
+    gatewayResult,
+  };
 }
