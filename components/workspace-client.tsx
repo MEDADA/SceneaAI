@@ -27,6 +27,7 @@ type GeneratedOutput = {
   type: "image" | "video" | "audio" | "text";
   text: string;
   title: string;
+  taskId: string;
 };
 
 const typeMeta: Record<
@@ -103,6 +104,8 @@ export function WorkspaceClient() {
   const [creditMessage, setCreditMessage] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [output, setOutput] = useState<GeneratedOutput | null>(null);
+  const [errorMessage, setErrorMessage] = useState("");
+  const [saveMessage, setSaveMessage] = useState("");
 
   const modelsByType = useMemo(() => mockModels.filter((item) => item.type === model.type), [model.type]);
   const templatesByType = useMemo(() => mockTemplates.filter((item) => item.type === model.type), [model.type]);
@@ -163,6 +166,8 @@ export function WorkspaceClient() {
 
     setIsGenerating(true);
     setOutput(null);
+    setErrorMessage("");
+    setSaveMessage("");
     setCreditMessage("正在创建任务并扣除积分...");
 
     const response = await fetch("/api/generate", {
@@ -188,6 +193,7 @@ export function WorkspaceClient() {
         type: data.gatewayResult?.outputType ?? model.outputType,
         text: data.gatewayResult?.outputText ?? "生成完成，可继续保存、下载或换模型重做。",
         title: `${model.name} 生成结果`,
+        taskId: data.task.id,
       });
       return;
     }
@@ -200,11 +206,39 @@ export function WorkspaceClient() {
 
     if (data.reason === "GENERATION_FAILED") {
       setBalance(data.balance ?? balance);
+      const providerError = data.gatewayResult?.errorMessage || "生成失败，请稍后重试。";
+      setErrorMessage(providerError);
       setCreditMessage(`生成失败，${data.cost} 积分已自动退回。`);
       return;
     }
 
+    setErrorMessage(data.error || "生成失败，请稍后重试。");
     setCreditMessage("生成失败，请稍后重试。");
+  }
+
+  async function handleSaveProject() {
+    if (!output?.taskId) {
+      setSaveMessage("没有可保存的生成任务。");
+      return;
+    }
+
+    setSaveMessage("正在保存为项目...");
+    const response = await fetch("/api/projects", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        taskId: output.taskId,
+        title: output.title,
+      }),
+    });
+    const data = await response.json();
+
+    if (response.ok && data.ok) {
+      setSaveMessage("已保存为项目，可在我的项目中查看。");
+      return;
+    }
+
+    setSaveMessage(data.error || "保存项目失败，请稍后重试。");
   }
 
   return (
@@ -330,8 +364,21 @@ export function WorkspaceClient() {
                   <p className="mt-1 text-sm text-slate-500">已先扣除 {cost} 积分，失败会自动退回</p>
                 </div>
               </div>
+            ) : errorMessage ? (
+              <div className="rounded-3xl border border-rose-100 bg-rose-50/70 p-6">
+                <h4 className="text-lg font-semibold text-rose-700">生成失败</h4>
+                <p className="mt-3 text-sm leading-6 text-rose-600">{errorMessage}</p>
+                <p className="mt-2 text-sm text-slate-500">本次扣除的积分已自动退回，可以调整内容或稍后再试。</p>
+              </div>
             ) : output ? (
-              <ResultPreview output={output} modelType={model.type} scenes={meta.resultScenes} quantity={quantity} />
+              <ResultPreview
+                output={output}
+                modelType={model.type}
+                scenes={meta.resultScenes}
+                quantity={quantity}
+                onSaveProject={handleSaveProject}
+                saveMessage={saveMessage}
+              />
             ) : (
               <div className="grid min-h-[300px] place-items-center rounded-3xl border border-dashed border-violet-100 bg-white/42 text-center">
                 <div>
@@ -471,18 +518,22 @@ function ResultPreview({
   modelType,
   scenes,
   quantity,
+  onSaveProject,
+  saveMessage,
 }: {
   output: GeneratedOutput;
   modelType: CreatorType;
   scenes: string[];
   quantity: number;
+  onSaveProject: () => void;
+  saveMessage: string;
 }) {
   if (modelType === "TEXT") {
     return (
       <div className="rounded-3xl bg-white/72 p-6 shadow-soft">
         <h4 className="text-lg font-semibold text-ink">{output.title}</h4>
         <pre className="mt-4 whitespace-pre-wrap rounded-2xl bg-slate-950 p-5 text-sm leading-7 text-white">{output.text}</pre>
-        <ResultActions textOnly />
+        <ResultActions textOnly onSaveProject={onSaveProject} saveMessage={saveMessage} />
       </div>
     );
   }
@@ -493,7 +544,7 @@ function ResultPreview({
         <h4 className="text-lg font-semibold text-ink">{output.title}</h4>
         <div className="art-wave mt-5 h-36 rounded-3xl" />
         <p className="mt-4 text-sm leading-6 text-slate-600">{output.text}</p>
-        <ResultActions />
+        <ResultActions onSaveProject={onSaveProject} saveMessage={saveMessage} />
       </div>
     );
   }
@@ -510,28 +561,46 @@ function ResultPreview({
             ) : null}
           </div>
           <p className="mt-3 text-sm leading-6 text-slate-600">{output.text}</p>
-          <ResultActions />
+          <ResultActions onSaveProject={onSaveProject} saveMessage={saveMessage} />
         </div>
       ))}
     </div>
   );
 }
 
-function ResultActions({ textOnly = false }: { textOnly?: boolean }) {
+function ResultActions({
+  textOnly = false,
+  onSaveProject,
+  saveMessage,
+}: {
+  textOnly?: boolean;
+  onSaveProject: () => void;
+  saveMessage: string;
+}) {
   return (
-    <div className="mt-4 flex flex-wrap gap-3 text-sm font-semibold text-slate-500">
-      <button className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2">
-        {textOnly ? <Copy className="size-4" /> : <Download className="size-4" />}
-        {textOnly ? "复制文案" : "下载"}
-      </button>
-      <button className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2">
-        <Heart className="size-4" />
-        收藏
-      </button>
-      <button className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2">
-        <RefreshCw className="size-4" />
-        换模型重做
-      </button>
+    <div className="mt-4">
+      <div className="flex flex-wrap gap-3 text-sm font-semibold text-slate-500">
+        <button className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2">
+          {textOnly ? <Copy className="size-4" /> : <Download className="size-4" />}
+          {textOnly ? "复制文案" : "下载"}
+        </button>
+        <button className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2">
+          <Heart className="size-4" />
+          收藏
+        </button>
+        <button
+          onClick={onSaveProject}
+          className="inline-flex items-center gap-2 rounded-full bg-violet-600 px-4 py-2 text-white"
+        >
+          <Sparkles className="size-4" />
+          保存为项目
+        </button>
+        <button className="inline-flex items-center gap-2 rounded-full bg-white px-4 py-2">
+          <RefreshCw className="size-4" />
+          换模型重做
+        </button>
+      </div>
+      {saveMessage ? <p className="mt-3 text-sm font-semibold text-slate-500">{saveMessage}</p> : null}
     </div>
   );
 }
