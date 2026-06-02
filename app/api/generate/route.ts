@@ -18,9 +18,15 @@ export async function POST(request: Request) {
       modelId: body.modelId,
       templateId: body.templateId,
       prompt: body.prompt,
+      templateInput: body.templateInput,
+      systemPrompt: body.systemPrompt,
+      negativePrompt: body.negativePrompt,
+      outputSchema: body.outputSchema,
+      defaultParams: body.defaultParams,
+      assetIds: Array.isArray(body.assetIds) ? body.assetIds : [],
       quantity: body.quantity,
-      quality: body.quality,
       simulateFailure: body.simulateFailure,
+      async: Boolean(body.async),
     });
 
     if (!result.ok && result.reason === "INSUFFICIENT_CREDITS") {

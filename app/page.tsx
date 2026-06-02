@@ -30,8 +30,8 @@ const creatorEntrances: Array<{
   {
     type: "IMAGE",
     title: "图片创作",
-    desc: "封面、海报、商品图、人像写真与背景生成。",
-    href: "/workspace?model=image-fast",
+    desc: "封面、海报、商品图、人像写实与背景生成。",
+    href: "/workspace?mode=IMAGE&model=image-fast",
     icon: ImageIcon,
     art: "from-violet-100 via-fuchsia-100 to-indigo-100",
     scene: "art-orbit",
@@ -41,7 +41,7 @@ const creatorEntrances: Array<{
     type: "VIDEO",
     title: "视频创作",
     desc: "图生视频、产品展示、短片分镜与口播脚本。",
-    href: "/workspace?model=video-product",
+    href: "/workspace?mode=VIDEO&model=video-product",
     icon: Video,
     art: "from-sky-100 via-blue-100 to-cyan-50",
     scene: "art-house",
@@ -51,7 +51,7 @@ const creatorEntrances: Array<{
     type: "VOICE",
     title: "语音创作",
     desc: "广告配音、情绪旁白、口播音频和品牌解说。",
-    href: "/workspace?model=voice-ad",
+    href: "/workspace?mode=VOICE&model=volcengine-tts-meilinvyou",
     icon: Mic2,
     art: "from-orange-50 via-rose-50 to-amber-50",
     scene: "art-wave",
@@ -61,7 +61,7 @@ const creatorEntrances: Array<{
     type: "TEXT",
     title: "文字创作",
     desc: "标题、脚本、投流文案、卖点提炼与 A/B 版本。",
-    href: "/workspace?model=text-xhs-title",
+    href: "/workspace?mode=TEXT&template=xhs-viral-title&model=volcengine-doubao-seed-1-6-flash",
     icon: FileText,
     art: "from-emerald-50 via-teal-50 to-violet-50",
     scene: "art-planet",
@@ -70,9 +70,24 @@ const creatorEntrances: Array<{
 ];
 
 const workflow = [
-  { title: "选模型", desc: "专业用户直接进入模型广场，比较价格、质量和适用方向。", icon: Blocks, href: "/models" },
-  { title: "套模板", desc: "商家和运营从场景模板开始，系统推荐模型和默认参数。", icon: Library, href: "/templates" },
-  { title: "看积分", desc: "生成前显示预计消耗，余额不足时引导充值。", icon: CreditCard, href: "/pricing" },
+  {
+    title: "选模型",
+    desc: "模型广场展示真实厂商模型，比较价格、速度、质量和接入状态。",
+    icon: Blocks,
+    href: "/models",
+  },
+  {
+    title: "套模板",
+    desc: "模板中心承载小红书、抖音、电商、广告等 Prompt 工作流。",
+    icon: Library,
+    href: "/templates",
+  },
+  {
+    title: "看积分",
+    desc: "生成前显示预计消耗，余额不足时禁止生成并引导充值。",
+    icon: CreditCard,
+    href: "/pricing",
+  },
 ];
 
 const projectExamples = [
@@ -97,21 +112,21 @@ export default function HomePage() {
           </h1>
           <div className="mt-3 h-2 w-32 rounded-full bg-gradient-to-r from-violet-500 to-fuchsia-300" />
           <p className="mt-5 max-w-2xl text-lg leading-8 text-slate-500">
-            聚合图片、视频、语音、文字 AI 模型，为创作者、设计师、商家和运营人员提供完整创作工作流。
+            聚合图片、视频、语音、文字 AI 模型，并用 Prompt 工作流模板降低创作门槛。
           </p>
           <div className="mt-7 grid max-w-2xl gap-3 sm:grid-cols-2">
             <Link
               href="/models"
               className="inline-flex items-center justify-between rounded-2xl bg-ink px-5 py-4 text-sm font-semibold text-white shadow-studio"
             >
-              按模型创作
+              查看模型广场
               <ArrowRight className="size-4" />
             </Link>
             <Link
               href="/templates"
               className="inline-flex items-center justify-between rounded-2xl border border-white/80 bg-white/75 px-5 py-4 text-sm font-semibold text-ink shadow-soft"
             >
-              按模板创作
+              查看模板中心
               <ArrowRight className="size-4" />
             </Link>
           </div>
@@ -170,12 +185,14 @@ export default function HomePage() {
             {hotModels.map((model) => (
               <Link
                 key={model.id}
-                href={`/workspace?model=${model.id}`}
+                href={`/workspace?mode=${model.type}&model=${model.id}`}
                 className="rounded-3xl border border-white/75 bg-white/68 p-5 shadow-soft transition hover:-translate-y-0.5"
               >
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <span className="text-xs font-semibold text-brand">{typeLabels[model.type]}模型</span>
+                    <span className="text-xs font-semibold text-brand">
+                      {model.vendor} · {typeLabels[model.type]}模型
+                    </span>
                     <h3 className="mt-2 text-lg font-semibold text-ink">{model.name}</h3>
                   </div>
                   <span className="rounded-2xl bg-violet-50 px-3 py-2 text-sm font-semibold text-brand">
@@ -223,16 +240,16 @@ export default function HomePage() {
           {hotTemplates.map((template) => (
             <Link
               key={template.id}
-              href={`/workspace?template=${template.id}&model=${template.recommendedModelId}`}
+              href={`/workspace?mode=${template.type}&template=${template.slug}&model=${template.recommendedModelId}`}
               className="rounded-3xl border border-white/75 bg-white/68 p-5 shadow-soft transition hover:-translate-y-0.5"
             >
-              <span className="text-xs font-semibold text-brand">{typeLabels[template.type]}模板</span>
+              <span className="text-xs font-semibold text-brand">{typeLabels[template.type]} Prompt 模板</span>
               <h3 className="mt-2 text-lg font-semibold text-ink">{template.name}</h3>
-              <p className="mt-2 text-sm text-slate-500">{template.category} · {template.industry}</p>
+              <p className="mt-2 text-sm text-slate-500">{template.category} · {template.goal}</p>
               <div className="mt-4 flex items-center justify-between text-sm">
                 <span className="inline-flex items-center gap-1 text-slate-500">
                   <BadgeCheck className="size-4" />
-                  推荐模型
+                  预计积分
                 </span>
                 <span className="font-semibold text-ink">{template.estimatedCredits} 积分</span>
               </div>

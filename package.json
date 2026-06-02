@@ -1,17 +1,34 @@
 {
-  "name": "ai-creator-platform",
+  "name": "ai-generation-hub-monorepo",
   "version": "0.1.0",
   "private": true,
+  "workspaces": [
+    "apps/admin",
+    "packages/*"
+  ],
   "scripts": {
     "dev": "next dev",
+    "dev:web": "next dev",
+    "dev:admin": "npm run dev -w @ai-generation-hub/admin -- --port 3001",
     "build": "next build",
+    "build:web": "next build",
+    "build:admin": "npm run build -w @ai-generation-hub/admin",
     "start": "next start",
+    "start:admin": "npm run start -w @ai-generation-hub/admin -- --port 3001",
     "lint": "eslint",
+    "lint:admin": "npm run lint -w @ai-generation-hub/admin",
+    "verify:mvp": "node scripts/verify-mvp-integrity.mjs",
+    "verify:mvp:flow": "node scripts/verify-mvp-flow.mjs",
+    "verify:pricing": "node scripts/verify-pricing-integrity.mjs",
+    "verify:admin-ops": "node scripts/verify-admin-operations.mjs",
+    "verify:orders": "node scripts/verify-orders.mjs",
+    "reconcile:image-shortfalls": "node scripts/reconcile-image-shortfalls.mjs",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
     "prisma:generate": "prisma generate"
   },
   "dependencies": {
+    "@ai-generation-hub/database": "0.1.0",
     "@prisma/client": "^6.19.0",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",

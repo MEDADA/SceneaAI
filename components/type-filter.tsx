@@ -26,9 +26,7 @@ export function TypeFilter({
           }`}
         >
           <span className="block font-semibold">{filter === "ALL" ? "全部" : typeLabels[filter]}</span>
-          {filter !== "ALL" ? (
-            <span className="mt-0.5 block text-xs opacity-75">{typeDescriptions[filter]}</span>
-          ) : null}
+          {filter !== "ALL" ? <span className="mt-0.5 block text-xs opacity-75">{typeDescriptions[filter]}</span> : null}
         </button>
       ))}
     </div>

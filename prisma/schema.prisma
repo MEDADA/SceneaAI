@@ -19,7 +19,11 @@ model User {
 
   tasks        GenerationTask[]
   projects     Project[]
+  assets       Asset[]
+  assetFolders AssetFolder[]
   transactions CreditTransaction[]
+  auditLogs     AdminAuditLog[]
+  orders        CreditOrder[]
 }
 
 model Model {
@@ -27,10 +31,18 @@ model Model {
   name           String
   type           String
   provider       String
+  providerModelId String?
+  vendor         String?
+  speed          String?
+  quality        String?
   description    String?
   pricePerUse    Int
+  costPerUseCents Int              @default(0)
+  minMarginPercent Int             @default(35)
+  pricingNotes   String?
   inputTypes     Json
   outputType     String
+  capabilities    Json?
   tags           Json
   status         String           @default("ACTIVE")
   isHot          Boolean          @default(false)
@@ -39,6 +51,38 @@ model Model {
   updatedAt      DateTime         @updatedAt
 
   tasks          GenerationTask[]
+}
+
+model Template {
+  id                  String   @id
+  slug                String   @unique
+  name                String
+  type                String
+  templateType        String
+  category            String
+  description         String
+  goal                String
+  suitableScenes      Json
+  inputSchema         Json
+  systemPrompt        String
+  promptTemplate      String
+  negativePrompt      String?
+  recommendedModelId  String?
+  availableModelIds   Json?
+  recommendedModelIds Json
+  defaultModelId      String
+  defaultParams       Json
+  outputSchema        String
+  estimatedCredits    Int
+  examples            Json
+  status              String   @default("ACTIVE")
+  tags                Json
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([type])
+  @@index([status])
+  @@index([category])
 }
 
 model GenerationTask {
@@ -58,11 +102,17 @@ model GenerationTask {
   user         User                @relation(fields: [userId], references: [id])
   model        Model               @relation(fields: [modelId], references: [id])
   project      Project?            @relation(fields: [projectId], references: [id])
+  assets       Asset[]
   transactions CreditTransaction[]
+  retryOfTaskId String?
+  retryOfTask   GenerationTask?    @relation("GenerationTaskRetry", fields: [retryOfTaskId], references: [id])
+  retries       GenerationTask[]   @relation("GenerationTaskRetry")
+  auditLogs     AdminAuditLog[]
 
   @@index([userId])
   @@index([modelId])
   @@index([projectId])
+  @@index([retryOfTaskId])
 }
 
 model Project {
@@ -77,6 +127,7 @@ model Project {
 
   user        User             @relation(fields: [userId], references: [id])
   tasks       GenerationTask[]
+  assets      Asset[]
 
   @@index([userId])
   @@index([createdAt])
@@ -86,6 +137,7 @@ model CreditTransaction {
   id           String          @id @default(cuid())
   userId       String
   taskId       String?
+  orderId      String?
   type         String
   amount       Int
   balanceAfter Int
@@ -94,8 +146,137 @@ model CreditTransaction {
 
   user         User            @relation(fields: [userId], references: [id])
   task         GenerationTask? @relation(fields: [taskId], references: [id])
+  order        CreditOrder?    @relation(fields: [orderId], references: [id])
 
   @@index([userId])
   @@index([taskId])
+  @@index([orderId])
   @@index([createdAt])
+}
+
+model PricingPackage {
+  id            String   @id
+  name          String
+  description   String
+  priceCents    Int
+  currency      String   @default("CNY")
+  credits       Int
+  bonusCredits  Int      @default(0)
+  billingPeriod String   @default("ONE_TIME")
+  features      Json
+  status        String   @default("ACTIVE")
+  isRecommended Boolean  @default(false)
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  orders        CreditOrder[]
+
+  @@index([status])
+  @@index([sortOrder])
+}
+
+model CreditOrder {
+  id                String             @id @default(cuid())
+  userId            String
+  packageId         String
+  packageName       String
+  status            String             @default("PENDING")
+  paymentProvider   String             @default("MOCK")
+  externalPaymentId String?
+  amountCents       Int
+  currency          String             @default("CNY")
+  baseCredits       Int
+  bonusCredits      Int                @default(0)
+  totalCredits      Int
+  expiresAt         DateTime
+  paidAt            DateTime?
+  fulfilledAt       DateTime?
+  cancelledAt       DateTime?
+  expiredAt         DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  user              User               @relation(fields: [userId], references: [id])
+  package           PricingPackage     @relation(fields: [packageId], references: [id])
+  transactions      CreditTransaction[]
+
+  @@index([userId])
+  @@index([packageId])
+  @@index([status])
+  @@index([expiresAt])
+  @@index([createdAt])
+}
+
+model AdminAuditLog {
+  id         String          @id @default(cuid())
+  actorId    String          @default("local-admin")
+  action     String
+  targetType String
+  targetId   String
+  userId     String?
+  taskId     String?
+  reason     String
+  metadata   Json?
+  createdAt  DateTime        @default(now())
+
+  user       User?           @relation(fields: [userId], references: [id])
+  task       GenerationTask? @relation(fields: [taskId], references: [id])
+
+  @@index([action])
+  @@index([targetType, targetId])
+  @@index([userId])
+  @@index([taskId])
+  @@index([createdAt])
+}
+
+model Asset {
+  id           String   @id @default(cuid())
+  userId       String
+  projectId    String?
+  taskId       String?
+  folderId     String?
+  type         String
+  source       String   @default("GENERATED")
+  url          String
+  storageKey   String?
+  thumbnailUrl String?
+  name         String?
+  size         Int?
+  mimeType     String?
+  width        Int?
+  height       Int?
+  duration     Int?
+  metadata     Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  user         User     @relation(fields: [userId], references: [id])
+  project      Project? @relation(fields: [projectId], references: [id])
+  task         GenerationTask? @relation(fields: [taskId], references: [id])
+  folder       AssetFolder? @relation(fields: [folderId], references: [id])
+
+  @@index([userId])
+  @@index([projectId])
+  @@index([taskId])
+  @@index([folderId])
+  @@index([source])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model AssetFolder {
+  id        String   @id @default(cuid())
+  userId    String
+  parentId  String?
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User          @relation(fields: [userId], references: [id])
+  parent    AssetFolder?  @relation("AssetFolderTree", fields: [parentId], references: [id])
+  children  AssetFolder[] @relation("AssetFolderTree")
+  assets    Asset[]
+
+  @@index([userId])
+  @@index([parentId])
 }

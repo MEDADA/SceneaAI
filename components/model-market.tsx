@@ -4,10 +4,9 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ModelCard } from "@/components/model-card";
 import { TypeFilter } from "@/components/type-filter";
-import { mockModels } from "@/lib/mock-data";
-import type { CreatorType } from "@/lib/types";
+import type { CreatorModel, CreatorType } from "@/lib/types";
 
-export function ModelMarket() {
+export function ModelMarket({ models: initialModels }: { models: CreatorModel[] }) {
   const searchParams = useSearchParams();
   const initialType = searchParams.get("type") as CreatorType | null;
   const [type, setType] = useState<CreatorType | "ALL">(
@@ -15,8 +14,8 @@ export function ModelMarket() {
   );
 
   const models = useMemo(
-    () => (type === "ALL" ? mockModels : mockModels.filter((model) => model.type === type)),
-    [type],
+    () => (type === "ALL" ? initialModels : initialModels.filter((model) => model.type === type)),
+    [initialModels, type],
   );
 
   return (

@@ -39,12 +39,11 @@
 
 - 豆包文本生成：小红书标题、种草正文、抖音脚本、广告投流文案、商品卖点提炼。
 - 接口建议：优先使用火山方舟 Chat API 或 Responses API。
-- 平台模型建议：
-  - `volc-text-xhs-title`
-  - `volc-text-xhs-note`
-  - `volc-text-douyin-script`
-  - `volc-text-ad-copy`
-  - `volc-text-product-selling-points`
+- 平台模型建议只使用真实厂商模型名或 endpoint 名，例如：
+  - `volcengine-doubao-seed-1-6-flash`
+  - `volcengine-doubao-seed-1-6`
+
+小红书标题、种草正文、抖音脚本、广告投流文案、商品卖点提炼应作为 Template，不应作为 Model。
 
 ### 备选
 
@@ -75,12 +74,10 @@
 
 - Seedream 4.0/5.0 系列。
 - 适合：文生图、图生图、商品主图、社媒封面、海报背景。
-- 平台模型建议：
-  - `volc-image-fast`
-  - `volc-image-pro`
-  - `volc-image-product`
-  - `volc-image-poster`
-  - `volc-image-edit`
+- 平台模型建议只使用真实厂商模型名或 endpoint 名，例如：
+  - `image-fast`：火山方舟 · Seedream 4.0
+  - `image-pro`：火山方舟 · Seedream 4.5
+  - `image-seedream-5-lite`：火山方舟 · Seedream 5.0 Lite
 
 ### 备选
 
@@ -100,6 +97,8 @@
 成功标准：
 
 - 返回图片 URL 或 base64 后保存为 `Asset`。
+- 工作台“生成数量”表示独立候选图数量；Seedream provider 按数量发起独立单图请求，不使用 OpenAI 风格的 `n` 参数。
+- 任一候选请求失败时整单失败并自动退款，避免少图多扣。
 - 结果卡片支持预览、下载、保存项目。
 - 图像生成失败自动退积分。
 
@@ -110,11 +109,9 @@
 - Doubao Seedance 2.0 系列。
 - 适合：文生视频、图生视频、产品展示、短片分镜。
 - 视频生成应作为异步任务处理。
-- 平台模型建议：
-  - `volc-video-text2video`
-  - `volc-video-image2video`
-  - `volc-video-product`
-  - `volc-video-storyboard`
+- 平台模型建议只使用真实厂商模型名或 endpoint 名，例如：
+  - `video-product`：火山方舟 · Seedance 1.0 Pro
+  - `video-storyboard`：火山方舟 · Seedance 1.0 Pro 分镜工作流入口
 
 ### 备选
 
@@ -145,11 +142,9 @@
 - 豆包语音合成 / 火山 TTS。
 - 凭证通常不是方舟 API Key，而是 AppID、Access Token、Cluster、Voice Type。
 - 适合：短视频口播、广告配音、品牌旁白、探店解说。
-- 平台模型建议：
-  - `volc-voice-ad`
-  - `volc-voice-story`
-  - `volc-voice-product`
-  - `volc-voice-live-script`
+- 平台模型建议只使用真实厂商模型名或 voice type 封装，例如：
+  - `voice-ad`：火山引擎 · 广告配音音色
+  - `voice-story`：火山引擎 · 情绪旁白音色
 
 ### 备选
 
@@ -223,7 +218,7 @@ lib/model-gateway/providers/
 
 1. 火山文字 provider：用 5 个文字模板验证真实输出。
 2. 火山图片 provider：先接文生图，再接图生图。
-3. 火山 TTS provider：生成 mp3 并在前端播放。
+3. 火山 TTS provider：生成 mp3 并在前端播放。`2026-05-18` 已完成代码接入、语音模板和失败退款链路；本地 `.env` 仍需替换为真实 TTS AppID / Access Token 后才能完成真实音频回归。
 4. 火山视频 provider：创建任务 + 查询任务，先完成图生视频。
 5. 把生成结果写入 `Asset`，让项目页真正展示真实素材。
 6. 增加 provider 健康检查和后台模型管理。

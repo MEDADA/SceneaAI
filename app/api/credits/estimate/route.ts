@@ -5,7 +5,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
 
   try {
-    const result = await calculateCreditCost(body.modelId, body.quantity, body.quality);
+    const result = await calculateCreditCost(body.modelId, body.quantity);
 
     return NextResponse.json({
       model: {

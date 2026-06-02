@@ -1,0 +1,16 @@
+{
+  "name": "@ai-generation-hub/database",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./prisma": "./src/prisma.ts",
+    "./pricing": "./src/pricing.ts",
+    "./pricing-repository": "./src/pricing-repository.ts",
+    "./orders": "./src/orders.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.0"
+  }
+}

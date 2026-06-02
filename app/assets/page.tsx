@@ -1,36 +1,62 @@
-import { ImageIcon, Mic2, PlaySquare, Upload, type LucideIcon } from "lucide-react";
+import { AssetLibraryClient } from "@/components/asset-library-client";
 import { PageHeader } from "@/components/page-header";
+import { listAssetFolders, listAssets, type AssetSortOrder, type AssetTypeFilter } from "@/lib/assets";
+import { DEMO_USER_ID, getOrCreateDemoUser } from "@/lib/credits";
 
-const assets: Array<{ name: string; type: string; icon: LucideIcon }> = [
-  { name: "封面草图 A", type: "IMAGE", icon: ImageIcon },
-  { name: "产品展示视频 mock", type: "VIDEO", icon: PlaySquare },
-  { name: "广告配音 demo", type: "AUDIO", icon: Mic2 },
-];
+type AssetsPageProps = {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
 
-export default function AssetsPage() {
+function firstParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function AssetsPage({ searchParams }: AssetsPageProps) {
+  await getOrCreateDemoUser();
+
+  const params = (await searchParams) || {};
+  const type = (firstParam(params.type) || "ALL") as AssetTypeFilter;
+  const folderId = firstParam(params.folderId);
+  const order = (firstParam(params.order) === "asc" ? "asc" : "desc") as AssetSortOrder;
+
+  const [assets, folders] = await Promise.all([
+    listAssets(DEMO_USER_ID, {
+      source: "UPLOADED",
+      type,
+      folderId,
+      order,
+    }),
+    listAssetFolders(DEMO_USER_ID),
+  ]);
+
+  const assetItems = assets.map((asset) => ({
+    id: asset.id,
+    type: asset.type,
+    source: asset.source,
+    url: asset.url,
+    name: asset.name || "",
+    size: asset.size,
+    mimeType: asset.mimeType,
+    createdAt: asset.createdAt.toISOString(),
+    folderName: asset.folder?.name || null,
+    projectTitle: asset.project?.title || null,
+    modelName: asset.task?.model.name || null,
+    preview: asset.name || "",
+  }));
+
+  const folderItems = folders.map((folder) => ({
+    id: folder.id,
+    name: folder.name,
+    assetCount: folder._count.assets,
+  }));
+
   return (
     <>
       <PageHeader
         title="素材库"
-        description="集中管理用户上传素材、AI 生成素材、下载文件和品牌资产。当前版本先提供页面结构和本地 mock 展示。"
+        description="素材库只管理用户上传的创作原材料，重点服务图片和视频工作台。生成结果统一沉淀到我的项目。"
       />
-      <section className="mx-auto max-w-7xl px-5 py-8">
-        <button className="mb-5 inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-3 text-sm font-semibold text-white">
-          <Upload className="size-4" />
-          上传素材
-        </button>
-        <div className="grid gap-4 md:grid-cols-3">
-          {assets.map((asset) => (
-            <article key={asset.name} className="rounded-lg border border-line bg-white p-5 shadow-sm">
-              <div className="grid h-36 place-items-center rounded-lg bg-mist">
-                <asset.icon className="size-8 text-brand" />
-              </div>
-              <h2 className="mt-4 text-lg font-semibold text-ink">{asset.name}</h2>
-              <p className="mt-1 text-sm text-slate-500">{asset.type}</p>
-            </article>
-          ))}
-        </div>
-      </section>
+      <AssetLibraryClient assets={assetItems} folders={folderItems} />
     </>
   );
 }

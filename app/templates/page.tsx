@@ -1,17 +1,17 @@
-import { Suspense } from "react";
 import { PageHeader } from "@/components/page-header";
 import { TemplateCenter } from "@/components/template-center";
+import { listTemplates } from "@/lib/templates";
 
-export default function TemplatesPage() {
+export default async function TemplatesPage() {
+  const templates = await listTemplates();
+
   return (
     <>
       <PageHeader
         title="模板中心"
-        description="模板不是静态素材，而是场景表单、推荐模型、默认参数、示例结果和一键生成的组合。"
+        description="模板是 Prompt Engineering Workflow Template：把用户不会写的专业提示词封装成简单表单，自动拼接 prompt、选择模型和参数，再生成结果。"
       />
-      <Suspense fallback={null}>
-        <TemplateCenter />
-      </Suspense>
+      <TemplateCenter templates={templates} />
     </>
   );
 }

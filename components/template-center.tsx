@@ -4,10 +4,9 @@ import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { TemplateCard } from "@/components/template-card";
 import { TypeFilter } from "@/components/type-filter";
-import { mockTemplates } from "@/lib/mock-data";
-import type { CreatorType } from "@/lib/types";
+import type { CreatorTemplate, CreatorType } from "@/lib/types";
 
-export function TemplateCenter() {
+export function TemplateCenter({ templates: initialTemplates }: { templates: CreatorTemplate[] }) {
   const searchParams = useSearchParams();
   const initialType = searchParams.get("type") as CreatorType | null;
   const [type, setType] = useState<CreatorType | "ALL">(
@@ -15,8 +14,8 @@ export function TemplateCenter() {
   );
 
   const templates = useMemo(
-    () => (type === "ALL" ? mockTemplates : mockTemplates.filter((template) => template.type === type)),
-    [type],
+    () => (type === "ALL" ? initialTemplates : initialTemplates.filter((template) => template.type === type)),
+    [initialTemplates, type],
   );
 
   return (

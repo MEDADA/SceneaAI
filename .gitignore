@@ -5,6 +5,7 @@ node_modules/
 
 # Next.js
 .next/
+apps/**/.next*/
 out/
 
 # Production builds
@@ -23,12 +24,16 @@ yarn-error.log*
 pnpm-debug.log*
 .next-dev.log
 .next-dev.err.log
+.next-admin-dev.log
+.next-admin-dev.err.log
 
 # Local databases and generated files
 *.db
 *.sqlite
 *.sqlite3
 prisma/dev.db
+public/uploads/
+tsconfig.tsbuildinfo
 
 # Testing and coverage
 coverage/

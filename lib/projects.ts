@@ -45,6 +45,17 @@ export async function saveTaskAsProject({
       data: { projectId: project.id },
     });
 
+    await tx.asset.updateMany({
+      where: {
+        userId,
+        taskId: task.id,
+        projectId: null,
+      },
+      data: {
+        projectId: project.id,
+      },
+    });
+
     return {
       project,
       task: updatedTask,
@@ -62,6 +73,42 @@ export async function listProjects(userId = DEMO_USER_ID) {
         take: 1,
         include: {
           model: true,
+        },
+      },
+      assets: {
+        orderBy: { createdAt: "desc" },
+      },
+    },
+  });
+}
+
+export async function getProjectById(projectId: string, userId = DEMO_USER_ID) {
+  return prisma.project.findFirst({
+    where: {
+      id: projectId,
+      userId,
+    },
+    include: {
+      tasks: {
+        orderBy: { createdAt: "desc" },
+        include: {
+          model: true,
+          assets: {
+            orderBy: { createdAt: "desc" },
+          },
+          transactions: {
+            orderBy: { createdAt: "desc" },
+          },
+        },
+      },
+      assets: {
+        orderBy: { createdAt: "desc" },
+        include: {
+          task: {
+            include: {
+              model: true,
+            },
+          },
         },
       },
     },

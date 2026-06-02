@@ -21,6 +21,7 @@ export class MockProvider implements ModelProvider {
 
     const outputType = outputTypeByModelType[input.model.type] ?? "text";
     const prompt = input.prompt?.trim() || "未填写提示词，使用默认创作方向。";
+    const quantity = Math.max(1, Math.min(Number(input.params?.quantity || 1) || 1, 4));
 
     const outputTextByType: Record<string, string> = {
       IMAGE: `已生成图片方案：主体清晰、色彩柔和、适合继续精修。提示词：${prompt}`,
@@ -34,6 +35,7 @@ export class MockProvider implements ModelProvider {
       status: "completed",
       outputType,
       outputUrl: outputType === "text" ? undefined : `mock://${outputType}/${input.taskId}`,
+      outputUrls: outputType === "image" ? Array.from({ length: quantity }, (_, index) => `mock://${outputType}/${input.taskId}/${index + 1}`) : undefined,
       outputText: outputTextByType[input.model.type] ?? outputTextByType.TEXT,
       output: {
         title: `${input.model.name} 生成结果`,
